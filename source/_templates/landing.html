@@ -1,0 +1,19 @@
+<main id="main" class="landing">
+<div class="hero" id="{{ 'pycwr-documentation' if en else 'pycwr' }}">
+<div class="lead">
+<div class="edition">PyCWR　/　{{ release }}</div>
+<h1>{% if en %}Weather radar<br>data in Python{% else %}用 Python 处理<br>天气雷达基数据{% endif %}</h1>
+<p>{{ 'Read weather radar volumes from China. Plot reflectivity and radial velocity, retrieve winds and combine observations from multiple sites.' if en else '读取中国天气雷达基数据，绘制雷达反射率因子和径向速度分布，开展双偏振质量控制、风场反演与多雷达组网。' }}</p>
+<div class="package" id="installation">{{ 'Install from PyPI' if en else '从 PyPI 安装' }}</div>
+<div class="terminal"><pre class="command">python -m pip install pycwr==1.1.0 matplotlib</pre></div>
+<div class="actions"><a class="primary" href="{{ link('quickstart') }}">{{ 'Plot your first PPI' if en else '绘制第一张 PPI' }}　→</a><a href="{{ link('installation') }}">{{ 'Installation' if en else '安装指南' }} →</a></div>
+</div>
+<figure><a href="{{ link('gallery') }}"><img width="1440" height="1440" fetchpriority="high" src="{{ pathto('_static/observation.png',1) }}" alt="{{ 'Nanjing reflectivity PPI. Open the observation case study.' if en else '南京站雷达反射率因子 PPI，查看实测案例' }}"></a>
+<figcaption>{{ 'Nanjing' if en else '南京' }} Z9250　·　0.5° {{ 'Reflectivity' if en else '反射率因子' }}<br>{{ 'Scan start' if en else '起扫时间' }} <time datetime="2016-07-01T00:10:05Z">2016-07-01 00:10:05 UTC</time>　<a href="{{ link('gallery') }}">{{ 'Reproduce' if en else '复现此图' }} →</a></figcaption></figure>
+</div>
+<nav class="tasks" id="id2">{% for path,num,cn,eng,info,desc in [
+('data_read','01','读取体积扫描数据','Read a volume','识别格式、核对站址与扫描层','Identify the format, site and sweeps'),
+('gallery','02','分析降水回波','Explore a rainband','对照南京站雷达反射率因子、径向速度与剖面','Compare reflectivity, velocity and sections'),
+('api/io','03','查阅读写接口','Look up I/O functions','查看 read_auto 与 read_array 参数','Inspect read_auto and read_array arguments')] %}
+<a href="{{ link(path) }}"><small>{{ num }}</small><strong>{{ eng if en else cn }} <span>→</span></strong>{{ desc if en else info }}</a>{% endfor %}</nav>
+</main>

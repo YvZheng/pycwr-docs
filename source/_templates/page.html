@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set en = pagename.startswith('en/') %}
+{% set root = 'en/' if en else '' %}
+{% set slug = pagename[3:] if en else pagename %}
+{% set home = slug == 'index' %}
+{% set other = ('' if en else 'en/') + slug %}
+{% set main_sections = [('quickstart','快速入门','Quickstart'), ('data_read','用户指南','User guide'),
+                        ('gallery','科学案例','Gallery'), ('api/index','API 参考','API')] %}
+{% macro link(name) %}{{ pathto(root + name) }}{% endmacro %}
+{% macro outline() %}
+{% if sections %}
+<strong>{{ 'On this page' if en else '本页目录' }}</strong>
+<ul>{% for anchor, label in sections %}<li><a href="#{{ anchor|e }}">{{ label|e }}</a></li>{% endfor %}</ul>
+{% endif %}
+{% endmacro %}
+{% macro navigation() %}
+{% for cn, english, paths in groups %}
+<div class="nav-group"><strong>{{ english if en else cn }}</strong>
+{% for path in paths.split() if root+path in headings %}
+<a href="{{ link(path) }}" {% if path == slug %}aria-current="page"{% endif %}>{{ ('Overview' if en else '接口总览') if path == 'api/index' else headings[root+path]|e }}</a>
+{% endfor %}</div>
+{% endfor %}
+{% endmacro %}
+{% block body %}
+{{ super() }}
+<a class="skip" href="#main">{{ 'Skip to content' if en else '跳到正文' }}</a>
+<header class="mast"><div class="bar">
+<a class="wordmark" href="{{ link('index') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><path d="M16 16L27 5M16 2v4M16 26v4M2 16h4M26 16h4"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>PyCWR</a>
+<nav class="major" aria-label="{{ 'Collections' if en else '文档分区' }}">{% for path,cn,english in main_sections %}
+<a href="{{ link(path) }}"{% if slug == path %} aria-current="page"{% endif %}>{{ english if en else cn }}</a>{% endfor %}</nav>
+<button class="find" aria-label="{{ 'Search' if en else '搜索文档' }}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>{{ 'Search' if en else '搜索文档' }}</span><kbd>/</kbd></button>
+<a class="switch" href="{{ pathto(other if other in headings else ('index' if en else 'en/index')) }}" hreflang="{{ 'zh' if en else 'en' }}">{{ '中文' if en else 'English' }}</a>
+<button id="mode" aria-label="{{ 'Toggle dark mode' if en else '切换深浅主题' }}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button>
+<button id="menu" aria-haspopup="dialog" aria-controls="drawer" aria-label="{{ 'Menu' if en else '目录' }}"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+</div></header>
+<dialog id="drawer" aria-label="{{ 'Contents' if en else '站点目录' }}">
+<button class="close" aria-label="{{ 'Close' if en else '关闭' }}">×</button>
+<nav class="collections">{% for path,cn,english in main_sections %}<a href="{{ link(path) }}">{{ english if en else cn }}</a>{% endfor %}</nav>
+{% if not home %}<nav class="on-page">{{ outline() }}</nav>{% endif %}
+{{ navigation() }}</dialog>
+<dialog id="lookup" data-url="{{ pathto('_static/catalog-'+('en' if en else 'zh')+'.js',1) }}" data-base="{{ content_root }}" aria-label="{{ 'Search' if en else '搜索' }}">
+<button class="close" aria-label="{{ 'Close' if en else '关闭' }}">×</button>
+<input autofocus type="search" aria-label="{{ 'Search' if en else '搜索' }}" placeholder="{{ 'Search topics or functions' if en else '搜索主题或函数名' }}"><div id="results" aria-live="polite"></div></dialog>
+{% if home %}{% include "landing.html" %}
+{% else %}
+<div class="reading"><nav class="chapters" aria-label="{{ 'Chapters' if en else '章节' }}">{{ navigation() }}</nav>
+<main id="main"><div class="edition">PyCWR　/　{{ release }}</div>
+<article role="main">{% block content %}{{ body }}{% endblock %}</article>
+<footer class="directions">{% if prev and prev.link and ('en/' not in prev.link or en) %}<a href="{{ prev.link }}">← {{ prev.title }}</a>{% endif %}
+{% if next and next.link and not (not en and 'en/' in next.link) %}<a href="{{ next.link }}">{{ next.title }} →</a>{% endif %}</footer>
+</main>
+<aside class="outline">{{ outline() }}</aside></div>
+{% endif %}
+<footer class="end"{% if home %} id="id3"{% endif %}><span>© 2019–2026 {{ "Yu Zheng and PyCWR contributors" if en else "郑玉与 PyCWR 贡献者" }}</span><a href="https://github.com/YvZheng/pycwr">GitHub ↗</a><a href="{{ link('questions') }}">{{ 'FAQ' if en else '常见问题' }}</a><a href="{{ link('PyCWR_intro') }}">{{ 'About PyCWR' if en else '关于 PyCWR' }}</a></footer>
+{% endblock %}

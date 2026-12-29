@@ -1,76 +1,80 @@
-Export Data
-===========
+Export and exchange
+======================================
 
-.. container:: lang-switch
+.. raw:: html
 
-   中文版: :doc:`/save_data`
+   <span id="export-data"></span><span id="recommended-object-style-export"></span>
 
-This page focuses on export workflows. For the public writer and object-method list,
-see :doc:`/api/io` and :doc:`/api/prd`.
+Place the ZG170 sample from :doc:`quickstart` in a separate writable directory and run the examples in order. Verify the site, frequency and range coordinates first.
 
-``pycwr 1.0.9`` does not limit export to Py-ART anymore.
+The WSR-98D, SAB and NEXRAD writers reject existing output paths by default. Check the NetCDF filenames before writing as well. After each conversion, reopen the file to verify fields, units, timestamps, range coordinates and missing values.
 
-Recommended object-style export
--------------------------------
+Compressed WSR-98D
+------------------
 
-.. code-block:: python
+.. raw:: html
 
-   radar.to_pyart_radar(...)
-   radar.to_xradar(...)
-   radar.to_wsr98d(...)
-   radar.to_nexrad_level2_msg31(...)
-   radar.to_nexrad_level2_msg1(...)
-
-Function-style writers are also available:
-
-.. code-block:: python
-
-   from pycwr.io import (
-       write_wsr98d,
-       write_nexrad_level2_msg31,
-       write_nexrad_level2_msg1,
-   )
-
-Py-ART / CfRadial
------------------
+   <span id="wsr98d-nexrad-export"></span>
 
 .. code-block:: python
 
    from pycwr.io import read_auto
 
-   radar = read_auto("./data/file.bin.bz2")
-   pyart_radar = radar.to_pyart_radar()
+   radar = read_auto("Z_RADR_I_ZG170_20260329064800_O_DOR_YTD2_CAP_FMT.bin.bz2")
+   path = radar.to_wsr98d("volume.bin.bz2", compresslevel=5)
+   restored = read_auto(path)
+   print(restored.nsweeps, restored.nrays)
+   print(restored.available_fields(sweep=0))
 
-If Py-ART is installed, you can continue and write CfRadial:
+The file reads back as 5 sweeps and 1,815 rays, with 8 fields on the first sweep. For a gate-by-gate check, see :doc:`cases/export`.
+
+A ``.bz2`` suffix or ``compression="bz2"`` enables bzip2. Set ``compresslevel`` to an integer from 1 to 9. Each sweep supports one uniformly spaced grid for intensity fields and another for Doppler fields. Export conflicting grids separately. Using ``range_mode="aligned"`` drops observations beyond the shared range axis.
+
+Use ``radar.to_sab`` for SA, SB or CB fixed records. The target layout limits fields, spacing and values. It cannot represent the 75 m spacing in this example. Preserve the site ID in the filename. See the :doc:`Nanjing SAB export example <api/exchange>`. Raw and corrected fields remain separate in the ``PRD``.
+
+Py-ART and xradar
+-----------------
+
+.. raw:: html
+
+   <span id="py-art-cfradial"></span>
+
+Use a full installation on Python 3.10 or later. Py-ART writes a Cf/Radial file. The xradar tree stores one group per sweep and requires a NetCDF backend that supports groups.
 
 .. code-block:: python
 
    import pyart
-   pyart.io.write_cfradial("./cfradial.nc", pyart_radar)
+   import xarray as xr
 
-WSR98D / NEXRAD export
-----------------------
+   external = radar.to_pyart_radar(use_external=True, strict=True)
+   pyart.io.write_cfradial("cfradial.nc", external)
+   cf = pyart.io.read_cfradial("cfradial.nc")
+   print(cf.nsweeps, cf.nrays)
+
+   tree = radar.to_xradar()
+   tree.to_netcdf("sweeps.nc")
+   with xr.open_dataset("sweeps.nc", group="sweep_0") as first:
+       print(first["DBZ"].shape)
+
+The Cf/Radial file contains 5 sweeps and 1,815 rays. In the grouped file, ``DBZ`` in ``sweep_0`` has shape ``(363, 973)`` along ``time`` and ``range``. The same reflectivity field is called ``dBZ`` in PyCWR, ``reflectivity`` in Py-ART and ``DBZ`` in this xradar tree.
+
+To write individual sweeps, access the datasets with ``radar.to_xradar_sweeps()`` and call ``to_netcdf`` on each. NetCDF encoding preserves time units and calendar information.
+
+NEXRAD Level II
+---------------
+
+.. raw:: html
+
+   <span id="notes"></span><span id="related-pages"></span>
 
 .. code-block:: python
 
-   radar.to_wsr98d("./export.bin")
-   radar.to_nexrad_level2_msg31("./export_msg31.ar2v")
-   radar.to_nexrad_level2_msg1("./export_msg1.ar2v")
+   radar.to_nexrad_level2_msg31("volume.ar2v", field_names=["dBZ", "V", "W"])
+   check = pyart.io.read_nexrad_archive("volume.ar2v")
+   print(check.nsweeps, check.nrays)
 
-Notes
------
+PyCWR supports NEXRAD Level II export only. Py-ART reads back 5 sweeps and 1,815 rays from this MSG31 file. Gate starts and spacing must be representable in whole metres. MSG31 and WSR-98D select offsets and storage widths per field and reject unrepresentable values.
 
-- ``WSR98D`` export is mainly used for project round-trip and compatibility verification
-- ``NEXRAD`` export is mainly for interoperability with Py-ART and external workflows
-- Corrected fields and raw fields remain separate variables inside ``PRD``
-- When exporting to standard interfaces, ``pycwr`` chooses a suitable source field according to the current public rules
-- ``WSR98D`` / ``NEXRAD MSG31`` select per-field offsets and storage widths while keeping the quantization scale, preserving valid low and high values; unrepresentable values raise an error
-- ``WSR98D`` / ``NEXRAD`` export requires uniformly spaced range gates; ``NEXRAD`` also requires gate starts and spacing to be representable in integer metres
-- Sweep datasets returned by ``to_xradar_sweeps()`` can be written with ``to_netcdf()``; datetime coordinates use NetCDF encoding
+The ``to_nexrad_level2_msg1`` method omits full site coordinates and warns when gates beyond record capacity are truncated.
 
-Related pages
--------------
-
-- :doc:`/api/io`
-- :doc:`/api/prd`
-- :doc:`/PIA`
+For ``write_wsr98d``, ``write_sab``, ``write_nexrad_level2_msg31`` and ``write_nexrad_level2_msg1`` see :doc:`api/exchange`. See :doc:`api/prd` for object methods.

@@ -1,6 +1,2 @@
-sphinx>=7,<9
-sphinx_rtd_theme>=2,<4
-nbsphinx>=0.9
-nbconvert
-ipykernel
-xarray
+sphinx>=7.4,<9
+furo>=2024.8.6,<2027

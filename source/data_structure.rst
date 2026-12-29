@@ -1,69 +1,60 @@
-数据结构
-========
+体扫数据结构
+==============
 
-.. container:: lang-switch
+``read_auto`` 返回的 ``PRD`` 按扫描层保存观测。各层的径向数、库距和最远距离都可能不同。要比较反射率因子与径向速度，先检查两者的采样位置。
 
-   English version: :doc:`/en/data_structure`
+下载 `南京 Z9250 基数据 <https://raw.githubusercontent.com/uniquezhiyuan/PyRadar/f34cec2159539f44bf056b0ce6f79960cad7b3da/Z_RADR_I_Z9250_20160701001000_O_DOR_SA_CAP.bin>`_，保留原文件名。资料来自 PyRadar，观测时段为 2016 年 7 月 1 日 00:10–00:16 UTC。使用条件见 :doc:`cases/volume`。在下载目录依次运行以下代码。
 
-PyCWR 的中心对象是 ``PRD`` (Polarimetry Radar Data)。
+体扫与扫描层
+------------
 
-reader 把原始雷达基数据统一转换成 ``PRD``，后续绘图、QC、插值、导出基本都围绕它展开。
+.. raw:: html
 
-.. container:: section-note
-
-   如果你第一次接触 ``pycwr``，建议先掌握这页，再去看绘图、导出和 API 手册。
-
-``PRD`` 的主要部分
-------------------
-
-- ``fields``：每层一个 ``xarray.Dataset``
-- ``scan_info``：站点和扫描元数据
-- ``extended_fields``：当 aligned/native 距离库不同步时的原生 sidecar
-- ``product``：产品结果集
-
-最常用的查看接口
-------------------
+   <span id="prd"></span>
 
 .. code-block:: python
 
-    radar.summary()
-    radar.available_fields()
-    radar.sweep_summary()
-    radar.get_sweep_field(0, "dBZ")
-    radar.get_native_sweep_field(0, "dBZ")
+   from pycwr.io import read_auto
 
-aligned 与 native
------------------
+   radar = read_auto("Z_RADR_I_Z9250_20160701001000_O_DOR_SA_CAP.bin")
+   print(radar.summary()["site"])
+   print(radar.nsweeps, radar.nrays)
+   print(radar.sweep_summary()[0])
+   print(radar.available_fields(sweep=0))
 
-当前 `PRD` 支持两种反射率访问方式：
+分离扫描配对后，本例共有 9 层、3,313 条径向。首层标称仰角 0.5°，有 370 条径向，字段为 ``dBZ``、``V`` 和 ``W``。
 
-- ``range_mode="aligned"``：历史兼容的共享距离库
-- ``range_mode="native"``：反射率原生距离库
+- ``radar.fields[i]`` 是第 i 层的 ``xarray.Dataset``。各字段沿 ``time`` 和 ``range`` 两维排列，共享对齐后的距离轴。
+- ``radar.scan_info`` 保存站址、体扫时间和各层扫描参数。
+- ``radar.extended_fields`` 保留部分使用独立距离轴的原生场。可通过 ``get_sweep_field`` 提取。
+- ``radar.product`` 保存计算得到的产品，例如 :doc:`CR`。
 
-建议：
+原生距离库和对齐距离库
+----------------------
 
-- 需要和旧流程严格对齐时，用 ``aligned``
-- 需要低层完整反射率覆盖范围时，用 ``native``
+.. raw:: html
 
-示例：
+   <span id="aligned-native"></span>
 
 .. code-block:: python
 
-    aligned = radar.get_sweep_field(0, "dBZ", range_mode="aligned")
-    native = radar.get_sweep_field(0, "dBZ", range_mode="native")
+   native = radar.get_sweep_field(0, "dBZ", range_mode="native")
+   aligned = radar.get_sweep_field(0, "dBZ", range_mode="aligned")
+   for field in (native, aligned):
+       spacing = field.range[1].item() - field.range[0].item()
+       print(field.shape, spacing, field.range[-1].item() / 1000)
 
-字段是独立变量
-----------------
+输出依次为数组形状、库距（m）和最远库中心斜距（km）。
 
-当前版本里，原始字段和订正字段是独立变量，不会在存储层被合并。
+.. code-block:: text
 
-例如：
+   (370, 460) 1000.0 460.0
+   (370, 920) 250.0 230.0
 
-- ``dBZ`` 与 ``Zc``
-- ``V`` 与 ``Vc``
-- ``W`` 与 ``Wc``
-- ``ZDR`` 与 ``ZDRc``
+``native`` 保留原生反射率因子的 1 km 库距，最远达 460 km。``aligned`` 把它对齐到多普勒距离轴，库距缩短至 250 m，最远仅 230 km。重采样增加了库数，原始观测的距离分辨率不变。
 
-都应当按独立变量理解和访问。
+``radar.get_native_sweep_field(0, "dBZ")`` 也能取得原生距离库。逐库比较时，反射率因子和径向速度都选 ``range_mode="aligned"``。
 
-更多对象方法请看 :doc:`api/prd`。
+这里的 ``native`` 仅指距离坐标。文件首层采集反射率因子，共 366 条径向。配对时，程序按最接近的方位角，为下一层的 370 条多普勒径向匹配反射率因子。需要原始采集顺序和分扫时刻时，见 :doc:`cases/volume`。
+
+原始与订正字段分别存储，见 :doc:`select_data` 和 :doc:`api/prd`。

@@ -1,0 +1,40 @@
+name: Check Read the Docs
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify the public manual and search indexes
+        run: |
+          python - <<'PY'
+          import pathlib, re, time, urllib.request
+          base = "https://pycwr.readthedocs.io/en/latest/"
+          version = re.search(r'^release = "([^"]+)"', pathlib.Path("source/conf.py").read_text(), re.M)[1]
+          checks = {
+              "index.html": f"pip install pycwr=={version}",
+              "en/index.html": f"pip install pycwr=={version}",
+              "api/io.html": 'id="pycwr.io.read_auto"',
+              "en/api/io.html": 'id="pycwr.io.read_auto"',
+              "_static/catalog-en.js": "pycwr.io.read_auto",
+              "_static/catalog-zh.js": "pycwr.io.read_auto",
+          }
+          for path, marker in checks.items():
+              for attempt in range(20):
+                  try:
+                      with urllib.request.urlopen(base + path, timeout=15) as response:
+                          if marker.encode() in response.read():
+                              break
+                      reason = "expected content missing"
+                  except OSError as error:
+                      reason = str(error)
+                  if attempt == 19:
+                      raise SystemExit(f"::error::{path} — {reason}")
+                  time.sleep(25)
+              print("Verified", base + path, flush=True)
+          PY

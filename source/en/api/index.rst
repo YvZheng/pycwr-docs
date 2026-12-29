@@ -1,52 +1,111 @@
-API Overview
-============
+API reference
+================
 
-.. container:: lang-switch
+.. raw:: html
 
-   中文版: :doc:`/api/index`
+   <span id="api-overview"></span><span id="how-to-use-this-hub"></span>
 
-This page is the English reference hub for the public ``pycwr 1.0.9`` API surface.
-Detailed workflow pages remain primarily Chinese, but the public entrypoints are grouped
-here in an implementation-oriented way.
+To plot a first PPI, see :doc:`../quickstart`. Press **/** to search by name or alias. For example, ``pycwr.read_auto`` takes you to ``pycwr.io.read_auto``. When names differ only in case, the exact match comes first.
 
-.. container:: doc-card-grid
+All signatures refer to PyCWR 1.1.0.
 
-   .. container:: doc-card
+Volumes and data exchange
+---------------------------------
 
-      **IO**
+:doc:`io`
+   Detect formats, read arrays, iterate over sweeps and write volumes
 
-      ``read_auto``, format-specific readers, and WSR98D/NEXRAD writers.
+:doc:`prd`
+   Check site metadata, native gates, flags and volume products
 
-      Detailed Chinese page: :doc:`/api/io`
+:doc:`exchange`
+   Move data between Py-ART, xradar and files
 
-   .. container:: doc-card
+:doc:`compat`
+   Access fields and coordinates through the built-in Radar class
 
-      **PRD Object Model**
+:doc:`readers`
+   Examine radial records, headers, split sweeps and codes
 
-      ``summary``, ``available_fields``, ``get_sweep_field``, and export methods.
 
-      Detailed Chinese page: :doc:`/api/prd`
+Geometry and algorithms
+---------------------------------
 
-   .. container:: doc-card
+:doc:`coordinates`
+   Beam propagation, radar-relative coordinates and projections
 
-      **Plotting / Products**
+:doc:`grid`
+   Single-radar grids, composite reflectivity, echo tops and VIL
 
-      PPI, map PPI, RHI, vertical sections, wind quicklooks, and ``HCL`` display.
+:doc:`network`
+   Match observations in time, set up a grid and produce mosaics
 
-      Detailed Chinese page: :doc:`/api/draw`
+:doc:`qc_interp`
+   Check polarimetric moments and correct attenuation
 
-   .. container:: doc-card
+:doc:`retrieve`
+   Classify hydrometeors from polarimetric observations
 
-      **Retrieval / QC / Interp / Viewer**
+:doc:`wind`
+   Analyse Doppler rings, local winds and vertical profiles
 
-      HID, wind retrieval, dual-pol QC, attenuation correction, network gridding,
-      and the local Web viewer.
 
-      Detailed Chinese pages: :doc:`/api/retrieve`, :doc:`/api/qc_interp`, :doc:`/api/web`
+Plots and the viewer
+---------------------------------
 
-How to use this hub
--------------------
+:doc:`draw`
+   Draw PPIs, RHIs, sections and winds, or select a colour scale
 
-- Use the Chinese API pages when you need the fuller workflow context
-- Use this page when you want a clean English map of the public entrypoints
-- Keep API names and call patterns exactly as documented in code; this is a presentation refresh, not an API redesign
+:doc:`display`
+   Work with existing Matplotlib or Cartopy axes
+
+:doc:`arrays`
+   Plot arrays, style range rings and configure colour bars
+
+:doc:`legacy`
+   Maintain scripts using RadarGraph or VerticalSection
+
+:doc:`web`
+   Restrict local browsing and request metadata and images
+
+:doc:`config`
+   Check station metadata, missing codes and defaults
+
+Version identification
+------------------------
+
+.. py:currentmodule:: pycwr
+
+.. py:data:: __version__
+   :no-index:
+
+   Package version string. See :doc:`../installation` to check the version and the installed module path. With the full installation and ZG170, :download:`tables.py </examples/api/tables.py>` checks the package version, field units and mappings.
+
+API and example inventory
+----------------------------
+
+:download:`Download the API inventory (CSV) </_static/api-coverage.csv>` to look up signatures, aliases, links to both languages and example scripts. Page paths are relative to the documentation root. The ``example`` column names a verified download on the linked page.
+
+``called`` and ``read`` denote direct calls and reads. ``returned`` records an instance returned by another interface. ``present`` only confirms that an instance had the attribute. ``entered`` identifies the blocking viewer tested over HTTP. ``raised`` records an exception caught in the example. Entries marked ``protocol-fixture`` have been tested only with constructed records pending observations in those layouts.
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   io
+   prd
+   exchange
+   compat
+   readers
+   coordinates
+   grid
+   network
+   qc_interp
+   retrieve
+   wind
+   draw
+   display
+   arrays
+   legacy
+   web
+   config

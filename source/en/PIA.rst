@@ -1,114 +1,77 @@
-Attenuation Correction
-======================
+Attenuation correction
+============================================
 
-.. container:: lang-switch
+.. raw:: html
 
-   中文版: :doc:`/PIA`
+   <span id="where-it-fits-in-the-workflow"></span>
 
-This page documents the public attenuation-correction workflow in ``pycwr`` and shows
-copyable Python examples for both array-level and ``PRD``-level usage.
+Use specific differential phase (KDP) to estimate two-way path-integrated attenuation (PIA) and correct radar reflectivity and differential reflectivity. The coefficients depend on radar band. Phase quality and gaps along the ray also affect the result.
 
-.. container:: doc-hero
+Run the examples in order in the ZG170 sample directory from :doc:`quickstart`. The file header reports 9.464 GHz, so set ``band="X"``.
 
-   .. container:: doc-eyebrow
+Correct one sweep
+-----------------
 
-      Recommended Path
+.. raw:: html
 
-   .. container:: doc-lead
+   <span id="inputs-and-outputs"></span><span id="raw-vs-corrected-behavior"></span><span id="quick-start"></span><span id="prd-workflow-example"></span>
 
-      For modern dual-polarization workflows, the recommended public path is
-      ``run_dualpol_qc`` / ``apply_dualpol_qc``. These routines produce corrected
-      reflectivity, corrected ZDR, path-integrated attenuation, and related QC fields.
+.. code-block:: python
 
-Where it fits in the workflow
+   from pycwr.io import read_auto
+
+   radar = read_auto("Z_RADR_I_ZG170_20260329064800_O_DOR_YTD2_CAP_FMT.bin.bz2")
+   qc = radar.apply_dualpol_qc(sweeps=[0], inplace=False, band="X")
+   raw = qc.get_sweep_field(0, "dBZ", range_mode="aligned")
+   corrected = qc.get_sweep_field(0, "Zc", range_mode="aligned")
+   pia = qc.get_sweep_field(0, "PIA", range_mode="aligned")
+   kept = qc.fields[0]["QC_MASK"].astype(bool)
+   no_pia = kept & pia.isnull()
+   print(int(kept.sum()), int(pia.count()), int(no_pia.sum()))
+   print(int((no_pia & (raw == corrected)).sum()))
+
+Of the 64,663 gates retained by ``QC_MASK``, 63,440 have valid ``PIA``. The remaining 1,223 lack valid ``KDP`` and retain the input ``dBZ`` in ``Zc``. Check both ``QC_MASK`` and ``PIA`` before computing correction statistics.
+
+``Zc`` and ``ZDRc`` store corrected reflectivity (dBZ) and differential reflectivity (dB). The original ``dBZ`` and ``ZDR`` remain available. Inspect ``PIA`` and ``PIA_ZDR`` for path-integrated attenuation and differential attenuation, both in dB. The fields ``KDPc`` and ``PhiDP_smooth`` contain the KDP used and the smoothed differential phase.
+
+Of the retained gates, 3,469 still have ``CC`` above 1. Verify the correlation estimator and encoding before quantitative use. See :doc:`cases/polarimetry`.
+
+Run quality control on arrays
 -----------------------------
 
-1. Read the radar file into a ``PRD``
-2. Run dual-pol QC / attenuation correction
-3. Use corrected fields in plotting, HID, or export workflows
+.. raw:: html
 
-Inputs and outputs
-------------------
+   <span id="array-level-api-example"></span><span id="downstream-usage"></span>
 
-Typical inputs:
+Use two-dimensional arrays sharing a common grid, with range on the last axis. Specify gate spacing ``dr`` in km, here 0.075 km.
 
-- ``dBZ``
-- ``KDP`` or ``PhiDP``
-- optionally ``ZDR``, ``CC``, and ``SNRH``
-
-Typical outputs:
-
-- ``Zc``
-- ``ZDRc``
-- ``PIA``
-- ``PIA_ZDR``
-- ``KDPc``
-- ``PhiDP_smooth``
-- ``QC_MASK``
-
-Raw vs corrected behavior
--------------------------
-
-- Raw and corrected fields remain separate variables
-- Running ``radar.apply_dualpol_qc`` does not overwrite ``dBZ`` or ``ZDR``
-- Corrected fields are written back into ``PRD.fields[sweep]``
-
-Quick start
------------
+The default prefers ``KDP`` from the file. If that field is absent, the routine can estimate it from smoothed differential phase ``PhiDP``. Check raw phase for wrapping first. Smoothing across a wrap can create spurious gradients. This method requires at least one of the two fields.
 
 .. code-block:: python
 
-   from pycwr.io import read_auto
-
-   radar = read_auto("./data/file.bin.bz2")
-   qc_radar = radar.apply_dualpol_qc(inplace=False, band="C")
-
-   corrected_dbz = qc_radar.get_sweep_field(0, "Zc")
-   pia = qc_radar.get_sweep_field(0, "PIA")
-
-Array-level API example
------------------------
-
-.. code-block:: python
-
-   from pycwr.qc import correct_attenuation_kdp
-
-   z_corr, pia, zdr_corr, pia_zdr = correct_attenuation_kdp(
-       ref=dbz_2d,
-       kdp=kdp_2d,
-       dr=0.075,
-       zdr=zdr_2d,
-   )
-
-PRD workflow example
---------------------
-
-.. code-block:: python
-
-   from pycwr.io import read_auto
    from pycwr.qc import run_dualpol_qc
 
-   radar = read_auto("./data/file.bin.bz2")
-   sweep = radar.fields[0]
-   gate_length_km = float((sweep["range"].values[1] - sweep["range"].values[0]) / 1000.0)
-
-   results = run_dualpol_qc(
-       ref=sweep["dBZ"].values,
-       zdr=None if "ZDR" not in sweep else sweep["ZDR"].values,
-       phidp=None if "PhiDP" not in sweep else sweep["PhiDP"].values,
-       kdp=None if "KDP" not in sweep else sweep["KDP"].values,
-       rhohv=None if "CC" not in sweep else sweep["CC"].values,
-       snr=None if "SNRH" not in sweep else sweep["SNRH"].values,
-       dr=gate_length_km,
-       band="C",
+   s = radar.fields[0]
+   dr = (s.range[1] - s.range[0]).item() / 1000
+   result = run_dualpol_qc(
+       ref=s.dBZ.values, zdr=s.ZDR.values, phidp=s.PhiDP.values,
+       kdp=s.KDP.values, rhohv=s.CC.values, dr=dr, band="X",
    )
+   print(result["ref_corrected"].shape)
 
-   print(results["ref_corrected"].shape)
-   print(results["pia"].shape)
+The corrected field has shape ``(363, 973)``. Supply ``snr`` if signal-to-noise ratios are available. With quality-controlled KDP, the correction can also be run separately.
 
-Downstream usage
-----------------
+.. code-block:: python
 
-- Plot ``Zc`` or ``PIA`` explicitly; do not assume ``dBZ`` is automatically replaced
-- HID workflows can prefer corrected fields when they are present
-- Export workflows may choose corrected fields according to public rules, but the original variables remain in ``PRD``
+   from pycwr.qc import correct_attenuation_kdp, resolve_kdp_coefficients
+
+   gamma, beta = resolve_kdp_coefficients("X")
+   zc, pia_array, zdrc, pia_zdr = correct_attenuation_kdp(
+       ref=s.dBZ.values, kdp=result["kdp_used"], zdr=s.ZDR.values,
+       dr=dr, gamma=gamma, beta=beta,
+   )
+   print(gamma, beta)
+
+The X-band coefficients ``gamma`` and ``beta`` are 0.28 and 0.04 dB/°, respectively. Negative KDP contributes zero to the integral. Accumulation restarts after an invalid gate. The standalone function can retain input values at uncorrected gates, so apply the quality mask separately.
+
+Choose fields explicitly for plotting and :doc:`export <save_data>`. See :doc:`api/qc_interp` for the assumptions and parameters of the single-polarisation methods ``correct_attenuation`` and ``correct_attenuation_HB``.

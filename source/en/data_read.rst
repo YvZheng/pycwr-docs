@@ -1,93 +1,86 @@
-Read Data
-=========
+Read data
+=======================
 
-.. container:: lang-switch
-
-   中文版: :doc:`/data_read`
-
-This page answers two practical questions:
-
-- Where should you start when you first receive a radar file?
-- What object do you get back after reading it?
-
-Public readers currently focus on:
-
-- ``WSR98D``
-- ``SAB``
-- ``CC``
-- ``SC``
-- ``PA``
-
-All readers return the same core object: ``pycwr.core.NRadar.PRD``.
+To inspect a volume and its site metadata, use ``read_auto``. It recognises WSR-98D, SAB, CC, SC and PA base data and returns a ``PRD`` volume. Use ``read_array`` for a single field in one sweep. Both readers expect base data and cannot read derived operational products.
 
 Recommended entrypoint
-----------------------
+-------------------------------------
 
-The recommended starting point is ``read_auto``:
+Run these examples in order in the directory containing the ZG170 sample from :doc:`quickstart`. Keep its filename and compression.
 
 .. code-block:: python
 
    from pycwr.io import read_auto
 
-   radar = read_auto("./data/Z_RADR_I_Z9046_20260317065928_O_DOR_SAD_CAP_FMT.bin.bz2")
-   print(radar.summary())
-   print(radar.available_fields())
+   path = "Z_RADR_I_ZG170_20260329064800_O_DOR_YTD2_CAP_FMT.bin.bz2"
+   radar = read_auto(path)
+   print(radar.summary()["site"])
+   print(radar.available_fields(sweep=0))
 
-What ``read_auto`` does
------------------------
+.. _what-read-auto-does:
 
-- Detects the radar file family automatically
-- Parses it into a ``PRD``
-- Preserves the sweep layout and geometry behavior expected by current ``pycwr`` workflows
+.. _call-signature:
 
-Call signature
---------------
+.. _parameter-notes:
 
-.. code-block:: python
+Check site and scan metadata
+--------------------------------------
 
-   read_auto(
-       filename,
-       station_lon=None,
-       station_lat=None,
-       station_alt=None,
-       effective_earth_radius=None,
-   )
+ZG170 is near 113.011°E, 23.145°N at an altitude of about 100 m. Sweeps are numbered from zero. The first sweep has eight fields, including reflectivity ``dBZ``, radial velocity ``V`` and spectrum width ``W``.
 
-Parameter notes
----------------
+- ``filename`` accepts a path or a seekable binary stream. Input may be uncompressed, gzip, bzip2 or a ZIP archive containing one file.
+- ``station_lon`` and ``station_lat`` set longitude and latitude in degrees, positive east and north. ``station_alt`` sets the antenna altitude in metres.
+- ``effective_earth_radius`` sets the effective Earth radius for beam geometry in metres.
 
-- ``filename``: path to the radar file; compressed ``bz2`` / ``gz`` inputs are supported
-- ``station_lon`` / ``station_lat`` / ``station_alt``: optional station overrides
-- ``effective_earth_radius``: optional geometry parameter in meters
+SAB records contain no site coordinates. If the filename and station table cannot resolve the site and the supplied coordinates are incomplete, the reader warns and leaves unspecified values as ``NaN``. :doc:`Verify the site <questions>` before mapping or compositing.
 
 Format-specific readers
------------------------
+---------------------------------
 
-If you already know the exact file family, you can call:
+Use ``read_WSR98D``, ``read_SAB``, ``read_CC``, ``read_SC`` or ``read_PA`` for a known record layout. Each returns a ``PRD``. This WSR-98D example reads 5 sweeps and 1,815 rays from ZG170.
 
 .. code-block:: python
 
-   from pycwr.io import read_WSR98D, read_SAB, read_CC, read_SC, read_PA
+   from pycwr.io import read_WSR98D
 
-   radar = read_WSR98D("./data/file.bin.bz2")
+   volume = read_WSR98D(path)
+   print(volume.nsweeps, volume.nrays)
 
-These functions still return the same ``PRD`` object type.
+A radar model can produce more than one format. The :doc:`Z9240 SC radar sample <cases/sc>` uses fixed 3,132-byte SAB records. Read it with ``read_auto`` or ``read_SAB``. The ``read_SC`` reader handles SC/CD 1.0 volumes with a 1,024-byte header and 4,000-byte ray records.
+
+The :doc:`ZSE01 XAD volume <cases/xad>` uses a variant of the WSR-98D ray length convention. Read it with ``read_array`` or ``iter_sweeps``. Its decoded size exceeds the whole-volume limit.
+
+See :doc:`the ETW NetCDF example <cases/etw>` for a different file layout. Its antenna type cannot be established from the file alone.
 
 Working with Py-ART
--------------------
+-------------------------------
+
+The converter prefers the external Py-ART ``Radar`` class when installed. It can return a bundled compatibility object when the external library is unavailable. See :doc:`save_data` for a strict conversion that requires external Py-ART.
 
 .. code-block:: python
 
-   from pycwr.io import read_auto
-
-   radar = read_auto("./data/file.bin.bz2")
    pyart_radar = radar.to_pyart_radar()
+   print(pyart_radar.nrays)
 
-If Py-ART is installed, ``pycwr`` can export the volume into a Py-ART ``Radar`` object.
+Read selected arrays
+----------------------------------
 
-Related pages
--------------
+For WSR-98D PPI and fixed-record SAB data, the array readers decode sweeps in acquisition order without station lookup or geographic projection. First select reflectivity gate centres within 40 km slant range on sweep 0. Then read full-range reflectivity and radial velocity sweep by sweep.
 
-- :doc:`/api/io`
-- :doc:`/api/prd`
-- :doc:`/data_structure`
+.. code-block:: python
+
+   from pycwr import iter_sweeps, read_array
+
+   dbz = read_array(path, "dBZ", sweep=0, max_range_km=40)
+   print(dbz.shape, dbz.dtype)
+
+   for index, fields in enumerate(iter_sweeps(path, fields=["dBZ", "V"])):
+       print(index, {key: data.shape for key, data in fields.items()})
+
+The first array prints ``(363, 533) float32``. Its dimensions are ray and range gate. Values are in physical units, with ``NaN`` for missing gates. Reading only the first sweep cannot establish the integrity of the whole file.
+
+For ZG170, ``iter_sweeps`` yields five dictionaries, each containing two arrays of shape ``(363, 973)``. Other files may have different gate counts per field. Absent fields are omitted. A ``PRD`` can pair separate reflectivity and Doppler sweeps, so its indices may differ from file sweep indices.
+
+.. _related-pages:
+
+See :doc:`data_structure`, :doc:`api/io` and :doc:`api/prd`.

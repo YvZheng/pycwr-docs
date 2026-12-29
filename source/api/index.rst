@@ -1,88 +1,106 @@
-API 手册
-========
+API 参考
+================
 
-.. container:: lang-switch
+首次绘图请看 :doc:`../quickstart`。按 **/** 键搜索函数名或别名。输入 ``pycwr.read_auto`` 即可定位到 ``pycwr.io.read_auto``。名称仅大小写不同时，优先显示拼写完全匹配的条目。
 
-   English version: :doc:`/en/api/index`
+以下接口均以 PyCWR 1.1.0 为准。
 
-这组页面专门讲 ``pycwr 1.0.9`` 的公开接口，不再把 API 信息分散在 workflow 页面里。
+资料与体积扫描
+---------------------------------
 
-.. container:: section-note
+:doc:`io`
+   识别格式、读取观测数组、迭代扫描层与导出基数据
 
-   阅读建议：
+:doc:`prd`
+   核对站址、原生距离库、标志位与体扫产品
 
-   - 想先跑通工作流，先看用户指南页
-   - 想查函数、对象方法、参数和返回值，再看这组 API 页面
+:doc:`exchange`
+   在 Py-ART、xradar 和文件格式之间交换资料
 
-.. container:: doc-card-grid
+:doc:`compat`
+   使用内置 Radar 对象访问观测量及坐标
 
-   .. container:: doc-card
+:doc:`readers`
+   检查逐径向记录、文件头、扫描层配对和编码
 
-      **读取与写出**
 
-      :doc:`IO API <io>`
+空间坐标与科学计算
+---------------------------------
 
-      入口包括 ``read_auto``、格式 reader、WSR98D/NEXRAD writer。
+:doc:`coordinates`
+   波束传播、站心坐标、投影与反算
 
-   .. container:: doc-card
+:doc:`grid`
+   单站插值、组合反射率、回波顶高与垂直积分液态水含量
 
-      **PRD 主对象**
+:doc:`network`
+   多雷达选时、组网、网格配置和输出
 
-      :doc:`PRD API <prd>`
+:doc:`qc_interp`
+   处理双偏振参量及传播衰减
 
-      包括 ``summary``、``get_sweep_field``、导出接口和字段访问约定。
+:doc:`retrieve`
+   根据双偏振观测判别水凝物类别
 
-   .. container:: doc-card
+:doc:`wind`
+   分析速度方位分布、局地水平风与风廓线
 
-      **绘图与产品**
 
-      :doc:`绘图 API <draw>`
+绘图与查看器
+---------------------------------
 
-      包括 PPI、RHI、剖面、风场 quicklook 以及 ``HCL`` 色标说明。
+:doc:`draw`
+   绘制 PPI、RHI、剖面与风场，查询色标
 
-   .. container:: doc-card
+:doc:`display`
+   在已有 Matplotlib 或 Cartopy 坐标轴上作图
 
-      **检索、QC、插值与 Viewer**
+:doc:`arrays`
+   从二维场绘图，设置距离圈和色标
 
-      :doc:`处理 / Viewer API <web>`
+:doc:`legacy`
+   维护使用 RadarGraph 或 VerticalSection 的脚本
 
-      包括 HID、风场反演、QC、组网插值和本地 Web viewer。
+:doc:`web`
+   限制本机查看器的访问目录，获取元数据和图像
 
-.. container:: compare-grid
+:doc:`config`
+   核对站点表、元数据、缺测码与默认值
 
-   .. container:: compare-card
+识别本地版本
+------------------------
 
-      **如果你是第一次使用**
+.. py:currentmodule:: pycwr
 
-      先看 :doc:`/data_read`、:doc:`/data_structure`、:doc:`/draw` 这三页，
-      先把 workflow 跑通。
+.. py:data:: __version__
 
-   .. container:: compare-card
+   包的版本字符串。请按 :doc:`../installation` 核对安装版本和实际导入路径。 用 :download:`tables.py </examples/api/tables.py>` 核对本地版本、字段单位与映射。脚本需要完整依赖和 ZG170 样本。
 
-      **如果你已经在写脚本**
+接口与示例清单
+------------------------
 
-      直接进入 ``IO``、``PRD``、``QC`` 和 ``retrieve`` 相关 API 页，
-      查参数、返回值和字段约定。
+:download:`下载接口清单（CSV） </_static/api-coverage.csv>`，按函数名、方法名或属性名查找签名、别名、中英文页面和示例脚本。页面地址以文档根目录为起点。``example`` 列对应本页或分册中可直接下载的脚本。
 
-API 组织方式
-----------------
-
-这组页面按“用户要完成什么任务”组织，而不是按源码目录逐层展开：
-
-- ``IO``：先把文件读成 ``PRD``，或把 ``PRD`` 导出到标准格式
-- ``PRD``：查看 sweep、字段、``aligned/native`` 和对象方法
-- ``draw``：快速出图和兼容旧接口
-- ``retrieve``：HID 和风场反演
-- ``qc_interp``：QC、衰减订正和组网插值
-- ``web``：本地 viewer、后端入口和使用边界
+``called``、``read`` 分别记录直接调用和读取。``returned`` 表示由其他接口返回实例，``present`` 仅确认实例含有该属性。``entered`` 用于启动后接受 HTTP 请求的查看器，``raised`` 表示示例捕获到相应异常。``protocol-fixture`` 仅用按格式说明构造的记录验证，尚缺对应布局的实测资料。
 
 .. toctree::
-   :maxdepth: 1
    :hidden:
+   :maxdepth: 1
 
    io
    prd
-   draw
-   retrieve
+   exchange
+   compat
+   readers
+   coordinates
+   grid
+   network
    qc_interp
+   retrieve
+   wind
+   draw
+   display
+   arrays
+   legacy
    web
+   config

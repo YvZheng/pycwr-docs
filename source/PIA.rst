@@ -1,148 +1,73 @@
 衰减订正
-===============
+==============
 
-.. container:: lang-switch
+利用比差分相位（KDP）估算双程路径积分衰减（PIA），可以订正降水对雷达反射率因子和差分反射率的影响。系数取决于雷达波段，结果还受相位质量和沿径向资料连续性的影响。
 
-   English version: :doc:`/en/PIA`
+在 :doc:`quickstart` 的 ZG170 样本目录依次运行以下代码。文件头记录的频率是 9.464 GHz，故指定 ``band="X"``。
 
-这页介绍 ``pycwr`` 中和衰减订正最相关的公开用法，重点是：
+订正体扫中的一层
+----------------
 
-- 什么时候应该做衰减订正
-- 原始场和订正场会怎么存放
-- 哪条 API 适合数组级处理，哪条适合 ``PRD`` 工作流
+.. raw:: html
 
-.. container:: doc-hero
-
-   .. container:: doc-eyebrow
-
-      Attenuation Correction
-
-   .. container:: doc-lead
-
-      在双偏振 workflow 里，衰减订正通常和 KDP / PhiDP 处理、非气象回波剔除、
-      后续绘图与导出连在一起。``pycwr`` 推荐优先走 ``run_dualpol_qc`` /
-      ``apply_dualpol_qc`` 这条公开链路。
-
-在工作流中的位置
-------------------
-
-典型顺序通常是：
-
-1. 读取文件得到 ``PRD``
-2. 对目标 sweep 或整卷运行双偏振 QC
-3. 得到订正反射率、订正差分反射率、``PIA`` 等结果
-4. 在绘图、HID 或导出时显式使用订正后的字段
-
-输入与输出
-------------------
-
-.. list-table:: 常见输入输出字段
-   :header-rows: 1
-
-   * - 类型
-     - 字段
-     - 说明
-   * - 输入
-     - ``dBZ``
-     - 原始反射率
-   * - 输入
-     - ``KDP`` 或 ``PhiDP``
-     - 双偏振衰减订正的关键输入
-   * - 输入
-     - ``ZDR``、``CC``、``SNRH``
-     - 可选辅助双偏振/QC字段
-   * - 输出
-     - ``Zc``
-     - 订正后的反射率
-   * - 输出
-     - ``ZDRc``
-     - 订正后的差分反射率
-   * - 输出
-     - ``PIA``、``PIA_ZDR``
-     - 积分衰减量
-   * - 输出
-     - ``KDPc``、``PhiDP_smooth``、``QC_MASK``
-     - QC / 补充结果
-
-字段行为
-------------------
-
-- 原始字段和订正字段分开存储，不会覆盖原始 ``dBZ`` / ``ZDR``
-- 跑完 ``PRD.apply_dualpol_qc`` 后，订正字段会写回 ``PRD.fields[sweep]``
-- 后续绘图可以显式用 ``Zc``、``ZDRc``、``PIA`` 等字段
-
-快速开始
-------------------
+   <span id="id8"></span><span id="id4"></span><span id="id5"></span><span id="prd"></span>
 
 .. code-block:: python
 
    from pycwr.io import read_auto
 
-   radar = read_auto("./data/file.bin.bz2")
-   qc_radar = radar.apply_dualpol_qc(inplace=False, band="C")
+   radar = read_auto("Z_RADR_I_ZG170_20260329064800_O_DOR_YTD2_CAP_FMT.bin.bz2")
+   qc = radar.apply_dualpol_qc(sweeps=[0], inplace=False, band="X")
+   raw = qc.get_sweep_field(0, "dBZ", range_mode="aligned")
+   corrected = qc.get_sweep_field(0, "Zc", range_mode="aligned")
+   pia = qc.get_sweep_field(0, "PIA", range_mode="aligned")
+   kept = qc.fields[0]["QC_MASK"].astype(bool)
+   no_pia = kept & pia.isnull()
+   print(int(kept.sum()), int(pia.count()), int(no_pia.sum()))
+   print(int((no_pia & (raw == corrected)).sum()))
 
-   raw_dbz = radar.get_sweep_field(0, "dBZ")
-   corrected_dbz = qc_radar.get_sweep_field(0, "Zc")
-   pia = qc_radar.get_sweep_field(0, "PIA")
+``QC_MASK`` 保留 64,663 个距离库，其中 63,440 个库的 ``PIA`` 有效。另有 1,223 个库缺少有效的 ``KDP``，这些库的 ``Zc`` 与 ``dBZ`` 相同。统计订正量时，应同时检查 ``QC_MASK`` 和 ``PIA``。
 
-   print(qc_radar.available_fields(0))
+``Zc`` 和 ``ZDRc`` 分别为订正后的雷达反射率因子（dBZ）和差分反射率（dB），原始 ``dBZ`` 和 ``ZDR`` 仍保留。``PIA`` 和 ``PIA_ZDR`` 分别为路径积分衰减和累积差分衰减量，单位均为 dB。还可检查实际采用的 ``KDPc`` 和平滑后的 ``PhiDP_smooth``。
 
-数组级 API 示例
-------------------
+通过质控后，仍有 3,469 个距离库的 ``CC`` 大于 1。做定量分析前请核对相关系数的估算方法和编码，见 :doc:`cases/polarimetry`。
 
-如果你已经拿到了二维 sweep 数组，也可以直接使用 ``pycwr.qc`` 下的公开函数：
+在数组上运行质量控制
+--------------------
 
-.. code-block:: python
+.. raw:: html
 
-   from pycwr.qc import correct_attenuation_kdp
+   <span id="api"></span><span id="id6"></span><span id="id7"></span>
 
-   z_corr, pia, zdr_corr, pia_zdr = correct_attenuation_kdp(
-       ref=dbz_2d,
-       kdp=kdp_2d,
-       dr=0.075,
-       zdr=zdr_2d,
-   )
+各数组使用相同的二维网格，最后一维为距离库。``dr`` 为库距（km），本例为 0.075 km。
 
-适用场景：
-
-- 你已经在自定义 workflow 里单独处理某个二维 sweep
-- 你只需要数组结果，不需要把结果写回 ``PRD``
-
-完整 ``PRD`` 工作流示例
-------------------------
+默认优先使用文件中的 ``KDP``。缺少该字段时，可由平滑的差分相位 ``PhiDP`` 估算。应先检查原始相位是否折返，直接平滑跨越折返处的数值可能产生虚假的相位梯度。两个字段都不存在时无法使用此方法。
 
 .. code-block:: python
 
-   from pycwr.io import read_auto
    from pycwr.qc import run_dualpol_qc
 
-   radar = read_auto("./data/file.bin.bz2")
-   sweep = radar.fields[0]
-   gate_length_km = float((sweep["range"].values[1] - sweep["range"].values[0]) / 1000.0)
-
-   results = run_dualpol_qc(
-       ref=sweep["dBZ"].values,
-       zdr=None if "ZDR" not in sweep else sweep["ZDR"].values,
-       phidp=None if "PhiDP" not in sweep else sweep["PhiDP"].values,
-       kdp=None if "KDP" not in sweep else sweep["KDP"].values,
-       rhohv=None if "CC" not in sweep else sweep["CC"].values,
-       snr=None if "SNRH" not in sweep else sweep["SNRH"].values,
-       dr=gate_length_km,
-       band="C",
+   s = radar.fields[0]
+   dr = (s.range[1] - s.range[0]).item() / 1000
+   result = run_dualpol_qc(
+       ref=s.dBZ.values, zdr=s.ZDR.values, phidp=s.PhiDP.values,
+       kdp=s.KDP.values, rhohv=s.CC.values, dr=dr, band="X",
    )
+   print(result["ref_corrected"].shape)
 
-   print(results.keys())
-   # ref_corrected, zdr_corrected, pia, pia_zdr, phidp_smooth, kdp_used, ...
+输出的订正场形状为 ``(363, 973)``。若有信噪比资料，可另传 ``snr``。已有质控后的 ``KDP`` 时，可单独调用以下订正函数。
 
-下游怎么使用
-------------------
+.. code-block:: python
 
-- 绘图：显式画 ``Zc``、``ZDRc``、``PIA``，不要假设项目会自动替换 ``dBZ``
-- HID：如果 corrected 字段存在，分类流程会优先使用 ``Zc`` / ``ZDRc`` / ``KDPc``
-- 导出：标准接口导出会按当前公开规则选择合适数据源字段，但不会修改 ``PRD`` 的原始变量
+   from pycwr.qc import correct_attenuation_kdp, resolve_kdp_coefficients
 
-补充说明
-------------------
+   gamma, beta = resolve_kdp_coefficients("X")
+   zc, pia_array, zdrc, pia_zdr = correct_attenuation_kdp(
+       ref=s.dBZ.values, kdp=result["kdp_used"], zdr=s.ZDR.values,
+       dr=dr, gamma=gamma, beta=beta,
+   )
+   print(gamma, beta)
 
-- 单偏振历史接口 ``correct_attenuation`` / ``correct_attenuation_HB`` 仍然保留，但新 workflow 更推荐 ``correct_attenuation_kdp`` 或 ``apply_dualpol_qc``
-- 如果 sweep 缺少 ``KDP`` 和 ``PhiDP``，双偏振 QC 无法完成衰减订正
+X 波段下，``gamma`` 和 ``beta`` 分别为 0.28 和 0.04 dB/°。积分时将负 KDP 的贡献置零，每遇到无效库重新累计。单独调用订正函数时，未参与订正的库可能仍保留原值，需要另行应用质控掩码。
+
+绘图和 :doc:`save_data` 时请明确选择字段。单偏振衰减订正函数 ``correct_attenuation`` 和 ``correct_attenuation_HB`` 的假设和参数见 :doc:`api/qc_interp`。

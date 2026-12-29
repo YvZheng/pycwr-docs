@@ -2,11 +2,5 @@ channels:
   - conda-forge
 dependencies:
   - python=3.11
-  - sphinx>=7,<9
-  - pandoc
-  - nbconvert
-  - ipykernel
-  - sphinx_rtd_theme
-  - nbsphinx
-  - xarray
-  - numpy
+  - sphinx>=7.4,<9
+  - furo>=2024.8.6,<2027
