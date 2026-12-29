@@ -5,29 +5,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check the published PyCWR version and public build status
+      - name: Confirm the latest hosted version
         run: |
           python - <<'PY'
-          import json, re, urllib.request
-          def read(url):
-              with urllib.request.urlopen(url, timeout=20) as r:
-                  return r.read().decode('utf8')
-          def notice(msg):
-              print('::notice::'+re.sub(r'[^\w .:()/+-]', ' ', msg)[:300])
-          for path in ('', 'index.html','en/index.html','api/io.html','_static/catalog-zh.js'):
-              try:
-                  page=read('https://pycwr.readthedocs.io/en/latest/'+path)
-                  title=re.search('<title>(.*?)</title>',page,re.S)
-                  notice(path+' '+(title[1] if title else '')+' size '+str(len(page))+' 1.1.0 '+str('pycwr==1.1.0' in page)+' api '+str('pycwr.io.read_auto' in page))
-              except Exception as e:notice(path+' '+str(e))
-          try:
-              data=json.loads(read('https://readthedocs.org/api/v3/projects/pycwr/builds/?limit=2'))
-              for row in data['results']:
-                  notice('Build '+str([row.get(k) for k in ('id','commit','success','created','state')]))
-          except Exception as e:notice('Build API '+str(e))
-          try:
-              html=read('https://app.readthedocs.org/projects/pycwr/builds/')
-              notice('Public builds '+re.sub(r'\s+', ' ',re.sub('<[^>]*>',' ',html)).strip()[:260])
-              notice('Latest builds '+str(re.findall('/projects/pycwr/builds/([0-9]+)/',html)[:5])+' commits '+str(re.findall(r'/commit/([0-9a-f]+)',html)[:4]))
-          except Exception as e:notice('Build history '+str(e))
+          import json,urllib.request
+          base='https://readthedocs.org/api/v3/projects/pycwr/'
+          for path,keys in [('builds/37036138/',('version','urls','commit','success')),('versions/latest/',('slug','active','built','urls','last_build','identifier'))]:
+              with urllib.request.urlopen(base+path,timeout=15) as r:
+                  data=json.load(r)
+              for k in keys:print('::notice::'+k+' '+str(data.get(k))[:230])
           PY
