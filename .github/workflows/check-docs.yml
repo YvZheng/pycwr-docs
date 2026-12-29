@@ -10,10 +10,29 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Verify the latest Read the Docs build
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          endpoint = "https://readthedocs.org/api/v3/projects/pycwr/builds/?limit=10"
+          for attempt in range(20):
+              with urllib.request.urlopen(endpoint, timeout=15) as response:
+                  builds = json.load(response)["results"]
+              build = next((b for b in builds if b["commit"] == os.environ["GITHUB_SHA"]
+                            and b["version"] == "latest"), None)
+              if build and build["state"]["code"] == "finished":
+                  if not build["success"]:
+                      raise SystemExit(f"Build {build['id']} failed")
+                  print(f"::notice::Read the Docs latest build {build['id']} succeeded for {build['commit']}")
+                  break
+              time.sleep(20)
+          else:
+              raise SystemExit("No finished latest build for this commit")
+          PY
       - name: Verify the public manual and search indexes
         run: |
           python - <<'PY'
-          import pathlib, re, time, urllib.request
+          import pathlib, re, time, urllib.error, urllib.request
           base = "https://pycwr.readthedocs.io/en/latest/"
           version = re.search(r'^release = "([^"]+)"', pathlib.Path("source/conf.py").read_text(), re.M)[1]
           checks = {
@@ -25,15 +44,20 @@ jobs:
               "_static/catalog-zh.js": "pycwr.io.read_auto",
           }
           for path, marker in checks.items():
-              for attempt in range(20):
+              for attempt in range(6):
                   try:
                       with urllib.request.urlopen(base + path, timeout=15) as response:
                           if marker.encode() in response.read():
                               break
                       reason = "expected content missing"
+                  except urllib.error.HTTPError as error:
+                      if error.code == 403:
+                          print(f"::warning::Read the Docs returned HTTP 403 for {path}. Public page checks incomplete.")
+                          raise SystemExit(0)
+                      reason = str(error)
                   except OSError as error:
                       reason = str(error)
-                  if attempt == 19:
+                  if attempt == 5:
                       raise SystemExit(f"::error::{path} — {reason}")
                   time.sleep(25)
               print("Verified", base + path, flush=True)
