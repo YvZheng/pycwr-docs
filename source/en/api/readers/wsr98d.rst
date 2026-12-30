@@ -1,7 +1,9 @@
-WSR-98D base data
-=================
+.. _wsr-98d-base-data:
 
-WSR-98D base data start with ``RSTM`` and have generic type 1. Type 2 identifies products. See :doc:`pa` for type 16. ``dBT`` and ``dBZ`` represent logarithmic radar reflectivity factor before and after filtering, both in dBZ.
+Standard weather radar base data format (WSR-98D)
+=======================================================
+
+See :doc:`../../cases/wsr98d` for a first example. WSR-98D base data start with ``RSTM`` and have generic type 1. Type 2 identifies products. See :doc:`pa` for type 16. ``dBT`` and ``dBZ`` represent logarithmic radar reflectivity factor before and after filtering, both in dBZ.
 
 .. py:currentmodule:: pycwr.io.WSR98DFile
 

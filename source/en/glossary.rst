@@ -3,6 +3,9 @@ Weather radar terminology and units
 
 Field names are case sensitive. These definitions distinguish recorded moments from quantities derived by PyCWR. Check the source format before interpreting field names or colour scales.
 
+Standard weather radar base data format · 天气雷达基数据标准格式
+   PyCWR refers to this format as WSR-98D. The format identifier is ``WSR98D`` and the reader is ``read_WSR98D``. See :doc:`cases/wsr98d`.
+
 Scanning and coordinates
 -------------------------
 

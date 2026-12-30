@@ -3,7 +3,7 @@ Phased-array base data
 
 ``pycwr.io.read_PA`` reads binary radar data with the ``RSTM`` signature and generic type 16. Beam configuration blocks precede the sweep descriptions. Each ray has a 128-byte header and each moment has a 32-byte header.
 
-The :doc:`FSM00 ETW file <../../cases/etw>` uses NetCDF4 and the :doc:`ZSE01 XAD file <../../cases/xad>` uses ``RSTM`` type 1. Neither file can be read with ``read_PA``. The file name and site code alone cannot establish the antenna design.
+The :doc:`ZSE01 XAD file <../../cases/xad>` has generic type 1. It cannot be read with ``read_PA``. The filename and site code alone cannot establish the antenna design.
 
 .. py:currentmodule:: pycwr.io.PAFile
 

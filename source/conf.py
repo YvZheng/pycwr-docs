@@ -34,7 +34,7 @@ GUIDES = [
     ("用户指南", "User guide", "data_read data_structure select_data draw save_data GUI"),
 ]
 SCIENCE = [
-    ("观测资料", "Observations", "gallery cases/volume cases/sc cases/cc cases/etw cases/xad"),
+    ("观测资料", "Observations", "gallery cases/volume cases/sc cases/cc cases/wsr98d cases/xad"),
     ("分析与处理", "Analysis", "cases/geometry cases/rhi cases/polarimetry cases/wind cases/network cases/export"),
     ("产品与方法", "Products and methods", "CR CAPPI_product HC PIA VR interp"),
 ]

@@ -5,14 +5,14 @@ Follow one volume from Nanjing at fixed elevation, along a vertical section and 
 
 .. container:: case-list
 
-   - :doc:`Inspect a volume <cases/volume>`
-     Why do 11 recorded sweeps become nine?
+   - :doc:`Identify standard-format base data (WSR-98D) <cases/wsr98d>`
+     Check the moments and gate count in the first ZG170 sweep.
    - :doc:`Identify SC records <cases/sc>`
      Why use ``read_SAB`` for a filename containing SC?
    - :doc:`Read a CC volume <cases/cc>`
      Identify a radar model and check the first ray.
-   - :doc:`Inspect an ETW file <cases/etw>`
-     Check dimensions and missing values before decoding.
+   - :doc:`Inspect a volume <cases/volume>`
+     Why do 11 recorded sweeps become nine at Nanjing?
    - :doc:`Read an XAD sweep <cases/xad>`
      Extract a PPI from a 1.52 GB volume.
    - :doc:`Locate a reflectivity maximum <cases/geometry>`
@@ -106,7 +106,7 @@ Of the 301 × 301 grid points, 76,383 have finite values. The maximum is 56.2 dB
    cases/volume
    cases/sc
    cases/cc
-   cases/etw
+   cases/wsr98d
    cases/xad
    cases/geometry
    cases/rhi

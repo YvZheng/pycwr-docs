@@ -3,7 +3,7 @@
 <div class="lead">
 <div class="edition">PyCWR　/　{{ release }}</div>
 <h1>{% if en %}Weather radar<br>data in Python{% else %}用 Python 处理<br>天气雷达基数据{% endif %}</h1>
-<p>{{ 'Read weather radar volumes from China. Plot reflectivity and radial velocity, retrieve winds and combine observations from multiple sites.' if en else '读取中国天气雷达基数据，绘制雷达反射率因子和径向速度分布，开展双偏振质量控制、风场反演与多雷达组网。' }}</p>
+<p>{{ 'Read weather radar volumes from China. Plot reflectivity and radial velocity, retrieve winds and combine observations from multiple sites.' if en else '从一份雷达基数据开始，绘制雷达反射率因子和径向速度图。还可以对双偏振观测资料进行质量控制、反演风场或制作多雷达拼图。' }}</p>
 <div class="package" id="installation">{{ 'Install from PyPI' if en else '从 PyPI 安装' }}</div>
 <div class="terminal"><pre class="command">python -m pip install pycwr==1.1.0 matplotlib</pre></div>
 <div class="actions"><a class="primary" href="{{ link('quickstart') }}">{{ 'Plot your first PPI' if en else '绘制第一张 PPI' }}　→</a><a href="{{ link('installation') }}">{{ 'Installation' if en else '安装指南' }} →</a></div>

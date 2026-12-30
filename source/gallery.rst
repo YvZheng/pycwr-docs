@@ -1,18 +1,18 @@
 科学绘图案例
 ================
 
-从南京站一次体积扫描出发，比较固定仰角、垂直剖面和等高面上的回波。按研究问题选择以下案例，或直接阅读本页的四幅图。
+同一次体积扫描，为什么低仰角图上有回波，3 km 等高面上却看不到？本页用南京站的四幅图说明仰角、探测高度和回波分布的关系。初次接触基数据，可先从下面的格式识别和体扫检查开始。
 
 .. container:: case-list
 
-   - :doc:`检查基数据 <cases/volume>`
-     为什么 11 层扫描读入后只剩 9 层？
+   - :doc:`识别标准格式基数据（WSR-98D） <cases/wsr98d>`
+     从 ZG170 站的资料中查看首层观测量和距离库数。
    - :doc:`识别 SC 记录 <cases/sc>`
-     为什么文件名中有 SC 却应使用 ``read_SAB``？
+     文件名中的 SC 指雷达型号。怎样判断径向记录的格式？
    - :doc:`读取阿克苏 CC 资料 <cases/cc>`
      核对型号标识和首条径向。
-   - :doc:`检查 ETW 文件 <cases/etw>`
-     检查 NetCDF 维度、时间与缺测。
+   - :doc:`检查基数据 <cases/volume>`
+     为什么南京站记录了 11 层扫描，读入后只有 9 层？
    - :doc:`逐层读取 XAD <cases/xad>`
      从解压后 1.52 GB 的资料中提取一幅 PPI。
    - :doc:`定位强回波 <cases/geometry>`
@@ -30,7 +30,7 @@
 
 **南京 Z9250 · 2016 年 7 月 1 日 00:10–00:16 UTC**
 
-按 :doc:`installation` 配置 PyCWR 1.1.0和 Matplotlib。
+按 :doc:`installation` 安装 PyCWR 1.1.0 和 Matplotlib。
 下载 `PyRadar 仓库中的南京站基数据 <https://raw.githubusercontent.com/uniquezhiyuan/PyRadar/f34cec2159539f44bf056b0ce6f79960cad7b3da/Z_RADR_I_Z9250_20160701001000_O_DOR_SA_CAP.bin>`_ 和 :download:`nanjing.py </examples/cases/nanjing.py>`，保留原文件名。
 在下载目录运行 ``python nanjing.py``，或在同一 Python 会话中依次运行下列代码。原始资料未单列许可，再分发前请向提供方确认。
 
@@ -61,7 +61,7 @@
    南京站 00:10–00:11 UTC，标称仰角 0.5°，径向速度单位为 m/s。RF 表示距离折叠。
 
 负值表示散射体接近雷达，正值表示远离。紫色距离库没有可用的速度值。
-反射率和多普勒参量分两次扫描取得，库距分别为 1 km 和 250 m。逐库比较前先 :doc:`核对距离坐标 <data_structure>`，同时考虑 :doc:`扫描时间差 <cases/volume>`。
+雷达反射率因子和多普勒参量分两次扫描取得，库距分别为 1 km 和 250 m。逐库比较前先 :doc:`核对距离坐标 <data_structure>`，同时考虑 :doc:`扫描时间差 <cases/volume>`。
 
 .. literalinclude:: /examples/cases/nanjing.py
    :language: python
@@ -106,7 +106,7 @@
    cases/volume
    cases/sc
    cases/cc
-   cases/etw
+   cases/wsr98d
    cases/xad
    cases/geometry
    cases/rhi

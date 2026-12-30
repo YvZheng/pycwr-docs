@@ -33,7 +33,6 @@ OUTPUTS = {
     "api/plot_arrays": "coordinates.png",
     "api/viewer": "viewer-ppi.png viewer-ppi_map.png viewer-section.png",
     "cases/cc": "cc.png",
-    "cases/etw": "etw-counts.png",
     "cases/export": "ZG170-export/ZG170-copy.bin.bz2 ZG170-export/ZG170.nc",
     "cases/geometry": "peak.png",
     "cases/nanjing": "reflectivity.png velocity.png transect.png nanjing-cappi-3km.png",
@@ -111,7 +110,10 @@ def run_example(item, args):
         script = folder / source.name
         shutil.copyfile(download, script)
         code = script.read_text(encoding="utf-8")
-        if name in FIXTURES:
+        if name == "cases/rhi":
+            from pyart.testing import MDV_RHI_FILE
+            inputs = [Path(MDV_RHI_FILE)]
+        elif name in FIXTURES:
             inputs = [args.records / ("pa.bin" if name.endswith("pa") else "sc_cd.bin")]
             if name == "api/readers_pa":
                 inputs.append(args.records / "pa_interleaved.bin")

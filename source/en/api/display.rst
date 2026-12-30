@@ -42,7 +42,7 @@ Radar-relative axes
 .. py:method:: Graph.plot_rhi(ax, sweep_num, field_name, range_mode=None, cmap=None, min_max=None, cmap_bins=None, cbar=True, orientation='vertical', cbar_ticks=None, cbar_ticklabels=None, clabel=None, title=None, height_km=None, labels=None, continuously=False, **kwargs)
    :no-index:
 
-   Plot horizontal distance against altitude and return the mesh. Pass the index of a :doc:`measured RHI <../cases/rhi>` as ``sweep_num``. To extract a section at a given azimuth from a PPI volume, use :doc:`plot_rhi <draw>`. A PPI input draws a single sweep with a warning. The :download:`DOW8 example </examples/cases/rhi.py>` compares both plotting interfaces on an observed scan.
+   Plot horizontal distance against altitude and return the mesh. Pass the index of a :doc:`measured RHI <../cases/rhi>` as ``sweep_num``. To extract a section at a given azimuth from a PPI volume, use :doc:`plot_rhi <draw>`. A PPI input draws a single sweep with a warning. The :download:`ARM SGP C-SAPR example </examples/cases/rhi.py>` compares both plotting interfaces on an observed scan.
 
 .. py:method:: Graph.plot_vcs(ax, start_xy, end_xy, field_name, range_mode=None, cmap=None, min_max=None, cmap_bins=None, cbar=True, orientation='vertical', cbar_ticks=None, cbar_ticklabels=None, clabel=None, title=None, height_km=(0, 18), labels=None, continuously=False, point_units='km', *, interpolation='linear', sample_spacing=None, **kwargs)
    :no-index:

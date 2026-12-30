@@ -30,4 +30,4 @@ Record lengths and quality checks
 - Of the finite samples in each field, 1,566,853 ``CC`` values exceed 1 (55.4%) and 567,458 ``W`` values are negative (20.0%). Confirm the encoding and quality flags with the data provider before using these fields.
 - ``SNRH`` contains a single finite value. Every raw ``HCL`` code is 5 and decodes to 0. This does not establish that every gate has a valid hydrometeor classification.
 
-See :doc:`../api/io`, :doc:`../api/arrays` and :doc:`../cases/etw`.
+See :doc:`../api/io`, :doc:`../api/arrays` and :doc:`wsr98d`.

@@ -38,7 +38,7 @@
 
 .. py:method:: Graph.plot_rhi(ax, sweep_num, field_name, range_mode=None, cmap=None, min_max=None, cmap_bins=None, cbar=True, orientation='vertical', cbar_ticks=None, cbar_ticklabels=None, clabel=None, title=None, height_km=None, labels=None, continuously=False, **kwargs)
 
-   横坐标取水平距离，纵坐标取海拔高度，返回网格对象。这里的 ``sweep_num`` 是 :doc:`实测 RHI <../cases/rhi>` 的层号。从 PPI 体积扫描按方位角取剖面请用 :doc:`plot_rhi <draw>`。传入 PPI 时绘制单层并给出提示。 :download:`rhi.py </examples/cases/rhi.py>` 以 DOW8 实测资料比较两种绘图入口。
+   横坐标取水平距离，纵坐标取海拔高度，返回网格对象。这里的 ``sweep_num`` 是 :doc:`实测 RHI <../cases/rhi>` 的层号。从 PPI 体积扫描按方位角取剖面请用 :doc:`plot_rhi <draw>`。传入 PPI 时绘制单层并给出提示。 :download:`rhi.py </examples/cases/rhi.py>` 以 ARM SGP C-SAPR 实测资料比较两种绘图入口。
 
 .. py:method:: Graph.plot_vcs(ax, start_xy, end_xy, field_name, range_mode=None, cmap=None, min_max=None, cmap_bins=None, cbar=True, orientation='vertical', cbar_ticks=None, cbar_ticklabels=None, clabel=None, title=None, height_km=(0, 18), labels=None, continuously=False, point_units='km', *, interpolation='linear', sample_spacing=None, **kwargs)
 

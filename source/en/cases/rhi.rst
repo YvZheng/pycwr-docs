@@ -1,24 +1,20 @@
 Plot an observed RHI at fixed azimuth
 =============================================
 
-In a range–height indicator (RHI) scan, the antenna changes elevation at nearly constant azimuth. DOW8 recorded this scan near 030° in Illinois, USA. Compare its ray elevations and times with a :doc:`section reconstructed from several PPIs <../gallery>`.
+The ARM Southern Great Plains C-SAPR radar recorded this range–height indicator (RHI) scan at 189°. The MDV sample bundled with Py-ART retains the first 125 gates of each ray. Use the :doc:`full installation <../installation>` with Python 3.10 or later. Download :download:`rhi.py </examples/cases/rhi.py>` and run ``python rhi.py``. No separate data download is needed.
 
-**Data** · `DOW8 Cf/Radial file <https://raw.githubusercontent.com/openradar/open-radar-data/012b4d52fa65ef778980cfe8ebfdb77b3ab87803/data/cfrad.20211011_201733.023_to_20211011_201745.299_DOW8_RHI.nc>`_, 11 October 2021, 20:17:33–20:17:45 UTC. Open Radar Data lists no separate licence for these observations. Check with the provider before redistribution.
-
-**Run** · Use the :doc:`full installation <../installation>` with NetCDF4 and Matplotlib. Save :download:`rhi.py </examples/cases/rhi.py>` beside the original file and run ``python rhi.py`` there.
-
-.. figure:: /_static/cases/dow8-rhi.png
+.. figure:: /_static/cases/sgp-rhi.png
    :width: 100%
-   :alt: Stronger echoes remain at low levels around 25 to 30 km and extend farther aloft around 60 to 65 km.
+   :alt: Stronger echoes at a ground range of about 2–4 km and an altitude near 3 km.
 
-   DOW8, 11 October 2021, 20:17 UTC. Reflectivity factor in dBZ near azimuth 030°. Ground range and altitude above mean sea level have different scales.
+   ARM SGP C-SAPR, 20 May 2011, 11:00 UTC. Reflectivity (dBZ) at 189°, plotted against horizontal range and altitude above mean sea level.
 
 Preserve the scan geometry
 -------------------------------
 
-Use xarray to decode this Cf/Radial 1.4 file, then pass ``DBZHC`` in dBZ and its coordinates to PyCWR’s ``PRD``. ``read_auto`` cannot read this file directly. Of the 160 rays, exclude 18 flagged as antenna transitions and three remaining rays below the horizon.
+Py-ART assigns equally spaced ray times between the start and end of the scan. These times are estimates.
 
-The radar was near 40.0148°N, 88.3318°W. Recorded positions vary by about a metre, so coordinate medians approximate a fixed site. In an RHI, ``fixed_angle`` is azimuth. Convert frequency from Hz to GHz and use inclusive start and end ray indices.
+Py-ART reads the MDV file. PyCWR extracts and plots the section. The last of the 283 rays crosses the zenith at 90.1°. Retain rays at or below 90° so that all gates lie on the same side of the radar. Py-ART does not return a frequency value, so the script uses ``np.nan``.
 
 .. literalinclude:: /examples/cases/rhi.py
    :language: python
@@ -26,8 +22,8 @@ The radar was near 40.0148°N, 88.3318°W. Recorded positions vary by about a me
 Check coverage
 ---------------------------
 
-The 139 retained rays span 20:17:36–20:17:45 UTC and elevations of 0.5°–69.5°, with 1,984 gates per ray. The values returned by ``extract_rhi`` match those in the input sweep, with a maximum of 48.68 dBZ.
+The output has 282 rays and 125 gates per ray. The maximum is 48.58 dBZ. The script checks all reflectivity values and missing gates against the input.
 
-The plot covers 0–70 km ground range and 0–14 km altitude. Stronger echoes are concentrated at low levels around 25–30 km and extend farther aloft at 60–65 km. Blank areas may indicate unsampled elevations, missing data or values below the lower colour limit of 5 dBZ.
+The lowest beam, at 19.6°, passes above the blank area at lower right. The outer arc marks the sample cutoff at about 15 km slant range. Neither blank area establishes the absence of precipitation.
 
-See :doc:`../api/prd` and :doc:`../api/draw`.
+Here ``fixed_angle`` denotes azimuth. With PPI volumes, :doc:`specify an azimuth <../draw>` to reconstruct a section. Allow for storm motion between successive sweeps.

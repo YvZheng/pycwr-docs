@@ -3,7 +3,7 @@
 
 ``pycwr.io.read_PA`` 读取通用头标识为 ``RSTM``、类型为 16 的二进制基数据。波束配置块位于扫描层配置块之前，径向头长 128 字节，每个矩数据头长 32 字节。
 
-:doc:`FSM00 的 ETW 文件 <../../cases/etw>` 为 NetCDF4，:doc:`ZSE01 的 XAD 文件 <../../cases/xad>` 为 ``RSTM`` 类型 1。两者均不适用本读取器。文件名或站码不足以判定天线体制。
+:doc:`ZSE01 站的 XAD 资料 <../../cases/xad>` 的通用头类型为 1，不能用 ``read_PA`` 读取。仅凭文件名或站码也不能判定雷达是否采用相控阵天线。
 
 .. py:currentmodule:: pycwr.io.PAFile
 

@@ -26,7 +26,7 @@ Open [中文](http://127.0.0.1:8000/) or [English](http://127.0.0.1:8000/en/inde
 python tools/check_site.py build/html --extract build/guides
 ```
 
-要核对接口与运行结果，请在另一个虚拟环境中安装 `pycwr[full]==1.1.0`。准备[观测清单](tools/observations.csv)中的原文件。7 份提供固定版本的下载地址，另 3 份由维护者提供，未经授权请勿转载。SC/CD 1.0 和 PA 类型 16 使用站内单独标明的[格式测试记录](source/examples/protocol-fixtures.zip)。缺文件、校验值不同、输出缺失或脚本失败时，此轮验收不能通过。
+要核对接口与运行结果，请在另一个虚拟环境中安装 `pycwr[full]==1.1.0`。准备[观测清单](tools/observations.csv)中的原文件。6 份提供固定版本的下载地址，1 份 MDV 实测样本随 Py-ART 2.3.0 安装，另 2 份由维护者提供，未经授权请勿转载。SC/CD 1.0 和 PA 类型 16 使用站内单独标明的[格式测试记录](source/examples/protocol-fixtures.zip)。缺文件、校验值不同、输出缺失或脚本失败时，此轮验收不能通过。
 
 以下为 POSIX 终端示例。`RADAR_PY` 指向完整环境的解释器。`SAMPLES` 是仅存放观测文件的目录。用新的输出路径保存每次运行。查看器测试仅绑定本机 `127.0.0.1:8787`。双站组网案例约需 4.2 GiB 峰值内存。
 

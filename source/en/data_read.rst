@@ -1,6 +1,8 @@
 Read data
 =======================
 
+PyCWR uses **WSR-98D** for China’s standard weather radar base data format. The ``.bz2`` suffix indicates compression. See :doc:`cases/wsr98d`.
+
 To inspect a volume and its site metadata, use ``read_auto``. It recognises WSR-98D, SAB, CC, SC and PA base data and returns a ``PRD`` volume. Use ``read_array`` for a single field in one sweep. Both readers expect base data and cannot read derived operational products.
 
 Recommended entrypoint
@@ -49,8 +51,6 @@ Use ``read_WSR98D``, ``read_SAB``, ``read_CC``, ``read_SC`` or ``read_PA`` for a
 A radar model can produce more than one format. The :doc:`Z9240 SC radar sample <cases/sc>` uses fixed 3,132-byte SAB records. Read it with ``read_auto`` or ``read_SAB``. The ``read_SC`` reader handles SC/CD 1.0 volumes with a 1,024-byte header and 4,000-byte ray records.
 
 The :doc:`ZSE01 XAD volume <cases/xad>` uses a variant of the WSR-98D ray length convention. Read it with ``read_array`` or ``iter_sweeps``. Its decoded size exceeds the whole-volume limit.
-
-See :doc:`the ETW NetCDF example <cases/etw>` for a different file layout. Its antenna type cannot be established from the file alone.
 
 Working with Py-ART
 -------------------------------

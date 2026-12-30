@@ -1,7 +1,7 @@
 Plot your first PPI
 ===========================
 
-Plot a plan position indicator (PPI) of radar reflectivity at the lowest elevation of a ZG170 volume. This example requires PyCWR and Matplotlib.
+Plot a plan position indicator (PPI) of radar reflectivity at the lowest elevation of a ZG170 volume in China’s standard weather radar base data format (WSR-98D). This example requires PyCWR and Matplotlib.
 
 1. Install the plotting tools
 ----------------------------------------

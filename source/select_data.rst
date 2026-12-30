@@ -1,7 +1,7 @@
 选取字段与距离库
 ================
 
-``range`` 记录沿波束的斜距，单位为 m。以下用 :doc:`quickstart` 的 ZG170 样本，按距离坐标截取首层，再检查双偏振参量的取值。
+本例用 :doc:`第一张 PPI <quickstart>` 中的 ZG170 基数据，选取最低仰角、距雷达 40 km 以内的反射率因子。这里的 ``range`` 指沿波束的斜距，单位为 m，因此筛选时要把 40 km 换成 40,000 m。
 
 提取首层 40 km 以内的回波
 --------------------------------
@@ -22,23 +22,25 @@
    print(int((sweep["CC"] > 1).sum()))
    print(radar.scan_info[["fixed_angle", "nyquist_velocity"]])
 
-输出 ``(363, 533) 39975.0``。每条径向保留 533 个库，首库和末库中心的斜距分别为 75 m 和 39,975 m。
+第一行输出 ``(363, 533) 39975.0``。首层共有 363 条径向。截取后，每条径向保留 533 个距离库，首库和末库中心的斜距分别为 75 m 和 39,975 m。下一行统计的是整个首层中 ``CC`` 大于 1 的距离库数，统计范围包括 40 km 以外的观测。
 
-``sweep["dBZ"]`` 与这里选用的 ``aligned`` 场共用距离坐标。需要原生覆盖范围时指定 ``range_mode="native"``。按方位角排序时传入 ``sort_by_azimuth=True``。
+本例的 ``dbz`` 和 ``sweep["dBZ"]`` 共用对齐后的距离坐标。如果需要保留原有的探测范围，调用 ``get_sweep_field`` 时指定 ``range_mode="native"``。需要按方位角排序时，再加上 ``sort_by_azimuth=True``。
 
-``scan_info`` 中的 ``fixed_angle`` 为标称固定角（°），``nyquist_velocity`` 为奈奎斯特速度（m/s）。本例首层分别约为 1.8° 和 31.59 m/s。实际径向仰角约为 1.73°，见 ``sweep.elevation``。
+最后一行显示各层的标称固定角（``fixed_angle``）和奈奎斯特速度（``nyquist_velocity``）。本例为 PPI 扫描，首层标称仰角为 1.8°，奈奎斯特速度约为 31.59 m/s。查看 ``sweep.elevation`` 可见，各条径向的实际仰角约为 1.73°。
 
-- 站址和仪器参数包括经度 ``longitude``、纬度 ``latitude`` （°）、海拔 ``altitude`` （m）、发射频率 ``frequency`` （GHz）。
-- 扫描参数包括 ``scan_type``、体扫起止时刻 ``start_time`` 和 ``end_time`` （UTC）、各层径向数 ``rays_per_sweep`` 和最大不模糊距离 ``unambiguous_range`` （m）。
+在 ``radar.scan_info`` 中还可以查到以下信息。
 
-字段关键词
+- 站址和仪器参数包括经度 ``longitude``、纬度 ``latitude`` （°）、海拔 ``altitude`` （m）和发射频率 ``frequency`` （GHz）。
+- 扫描参数包括扫描方式 ``scan_type``、体扫起止时刻 ``start_time`` 和 ``end_time`` （UTC）、各层径向数 ``rays_per_sweep`` 和最大不模糊距离 ``unambiguous_range`` （m）。
+
+常用观测字段
 ------------
 
 .. raw:: html
 
    <span id="id6"></span><span id="id4"></span><span id="id5"></span>
 
-下表按 WSR-98D 格式列出常用字段，字段名区分大小写。``dBT`` 在 Py-ART 中映射为 ``total_power``，数值仍表示滤波前的雷达反射率因子（dBZ）。详见 :doc:`glossary`。
+下表列出读取天气雷达基数据标准格式（WSR-98D）文件后常见的字段。字段名区分大小写。转为 Py-ART 对象时，``dBT`` 对应 ``total_power``，数值仍表示滤波前的雷达反射率因子（dBZ）。详见 :doc:`glossary`。
 
 .. list-table::
    :header-rows: 1
@@ -78,6 +80,6 @@
      - 垂直通道信噪比
      - dB
 
-本例首层有 3,556 个距离库的 ``CC`` 大于 1，最大约 1.05。相关系数幅值理论上应在 0 至 1 之间。定量分析前应核对估算方法、标定和资料编码。由 ``PhiDP`` 估算 ``KDP`` 前还应检查相位折返。
+相关系数的幅值理论上应在 0 至 1 之间。本例首层却有 3,556 个距离库的 ``CC`` 大于 1，最大值约为 1.05。做定量分析前，先核对估算方法、标定和资料编码。若要用 ``PhiDP`` 估算 ``KDP``，还需检查差分相位是否发生折返。
 
-``HCL`` 为水凝物类别，``CF`` 为杂波标识。``Zc``、``Vc``、``Wc``、``ZDRc`` 和 ``KDPc`` 分别为 ``dBZ``、``V``、``W``、``ZDR`` 和 ``KDP`` 的订正场。先用 ``radar.available_fields(sweep=0)`` 核对字段是否存在，再查明订正方法。
+部分资料还提供水凝物类别（``HCL``）和杂波标识（``CF``）。``Zc``、``Vc``、``Wc``、``ZDRc`` 和 ``KDPc`` 分别对应 ``dBZ``、``V``、``W``、``ZDR`` 和 ``KDP`` 的订正场。用 ``radar.available_fields(sweep=0)`` 查看首层实际包含哪些字段，使用订正场前还应了解所用的订正方法。

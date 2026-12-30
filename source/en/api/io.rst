@@ -3,7 +3,7 @@ Radar I/O
 
 Use ``read_auto`` for a volume with coordinates and derived products. Use ``read_array`` or ``iter_sweeps`` to extract measurements in acquisition order. All three functions are also available directly from ``pycwr``.
 
-Get the ZG170 standard-format volume from the :doc:`quickstart <../quickstart>` and the Z9250 SAB file from the :doc:`Nanjing case <../gallery>`. Keep the original names and run the scripts in that directory.
+Get the ZG170 standard-format (WSR-98D) volume from the :doc:`quickstart <../quickstart>` and the Z9250 SAB file from the :doc:`Nanjing case <../gallery>`. Keep the original names and run the scripts in that directory.
 
 Read a volume
 ---------------

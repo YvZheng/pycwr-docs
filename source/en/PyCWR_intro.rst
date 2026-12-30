@@ -27,11 +27,13 @@ Reading radar displays
 
 A :doc:`PPI <quickstart>` shows measurements at one nominal elevation. The beam centre usually rises with range. A measured RHI scans through elevations at a nearly fixed azimuth.
 
-.. figure:: /_static/cases/dow8-rhi.png
+.. figure:: /_static/cases/transect.png
    :width: 100%
-   :alt: Measured DOW8 RHI with echoes extending upwards at a range of about 60 to 65 km.
+   :alt: Vertical section from southwest to northeast across Nanjing with a gap above the radar.
 
-   DOW8, 11 October 2021, 20:17 UTC. This :doc:`measured RHI <cases/rhi>` at an azimuth of about 030° shows reflectivity (dBZ) against horizontal distance and altitude. The two axes use different scales.
+   Nanjing, 1 July 2016, 00:10–00:16 UTC. The :doc:`section <gallery>` crosses the radar from southwest to northeast. Colour shows reflectivity (dBZ). Both distance from the start and altitude above mean sea level are in km.
+
+The gap above the radar reflects the highest elevation sampled. An :doc:`observed RHI <cases/rhi>` instead follows the antenna through a range of elevations at nearly constant azimuth.
 
 A :doc:`CAPPI <CAPPI_product>` interpolates between elevations to show echoes at a specified altitude.
 

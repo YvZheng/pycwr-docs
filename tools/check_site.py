@@ -69,6 +69,12 @@ def main():
                 links.add((unquote(url.path.lstrip("/")), unquote(url.fragment)))
         if path in ("genindex.html", "search.html", "py-modindex.html"):
             continue
+        redirect = page.find("meta", attrs={"http-equiv": "refresh"})
+        if redirect:
+            link = page.select_one("a[href]")
+            if not link or redirect["content"] != "0; url=" + link["href"]:
+                errors.append(f"{path} inconsistent redirect")
+            continue
         target = path[3:] if path.startswith("en/") else "en/" + path
         switch = page.select_one(".switch")
         if not switch or urljoin("/" + path, switch["href"]) != "/" + target:
